@@ -86,8 +86,54 @@ DEMO_RAW_POSTS = [
 @app.on_event("startup")
 def _startup() -> None:
     ensure_sample_resume()
+    first_boot = not RECRUITERS_CSV.exists() and not EMAIL_HISTORY_CSV.exists()
     load_recruiters()
     load_email_history()
+    if first_boot:
+        _seed_initial_demo_data()
+
+
+def _seed_initial_demo_data() -> None:
+    """Populate initial US C2C demo records on fresh container startup."""
+    now_iso = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    append_recruiter_records(
+        [
+            {
+                "recruiter_name": "Emily Clark",
+                "recruiter_email": "emily.clark@apexstaffing-demo.com",
+                "role": "Java Developer",
+                "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:demo-seed-1/",
+                "job_description": "Hiring Java Developer (C2C) in Dallas, TX. Java 17, Spring Boot, Microservices, AWS.",
+                "email_sent_status": "sent",
+                "timestamp": now_iso,
+            },
+            {
+                "recruiter_name": "Daniel Brooks",
+                "recruiter_email": "dbrooks@veritas-c2c-demo.com",
+                "role": "Java Developer",
+                "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:demo-seed-2/",
+                "job_description": "Urgent Java Backend Engineer (C2C) in Chicago, IL. Spring Boot, PostgreSQL, Kafka, Docker.",
+                "email_sent_status": "pending",
+                "timestamp": now_iso,
+            },
+        ]
+    )
+    record_email_event(
+        {
+            "recruiter_name": "Emily Clark",
+            "recruiter_email": "emily.clark@apexstaffing-demo.com",
+            "role": "Java Developer",
+            "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:demo-seed-1/",
+            "candidate": CLIENTS["java_candidate"]["name"],
+            "email_sent_status": "sent",
+            "timestamp": now_iso,
+            "subject": "[DEMO] C2C Application: Java Developer (Java/Spring Boot) | Ruthik PH",
+            "message_id": "<demo-seed-1@c2c-demo.local>",
+            "followup_count": "0",
+            "last_followup_at": "",
+            "replied": "1",
+        }
+    )
 
 
 def _redirect_notice(msg: str) -> RedirectResponse:
