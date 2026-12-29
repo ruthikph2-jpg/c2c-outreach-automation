@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 
 COPY . .
 
-RUN mkdir -p clients scratch
+RUN mkdir -p clients scratch && python create_sample_resume.py
 
 EXPOSE 8000
 
