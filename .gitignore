@@ -1,0 +1,12 @@
+.env
+session.json
+recruiters.csv
+email_sent_history.csv
+analytics_report.html
+scratch/
+__pycache__/
+*.py[cod]
+*.lock
+.venv/
+venv/
+.pytest_cache/
